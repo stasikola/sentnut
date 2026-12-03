@@ -1,0 +1,163 @@
+:root {
+  --paper: #ded6d1;
+  --ivory: #efe9e1;
+  --ink: #2b2927;
+  --ink-soft: #625b55;
+  --orange: #ee7d22;
+  --blue: #8fbbe3;
+  --amber: #ffbf55;
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.Viewport {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.Stage {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1536px;
+  height: 1024px;
+  transform-origin: 0 0;
+}
+
+.Art {
+  display: block;
+  width: 1536px;
+  height: 1024px;
+  overflow: visible;
+  user-select: none;
+}
+
+.Screen {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 800px;
+  height: 500px;
+  transform-origin: 0 0;
+  border-radius: 44px;
+  pointer-events: none;
+}
+
+.Flow {
+  stroke-dasharray: 4 46;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s;
+  animation: flow 0.9s linear infinite;
+}
+
+.Flow.isOn {
+  opacity: 1;
+}
+
+@keyframes flow {
+  to {
+    stroke-dashoffset: -50;
+  }
+}
+
+.Hot:focus-visible {
+  outline: 3px solid var(--orange);
+  outline-offset: 3px;
+}
+
+.Hot {
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+}
+
+.Hot:hover .Face {
+  filter: brightness(1.07);
+}
+
+.Icon {
+  pointer-events: none;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.65;
+}
+
+.Cap {
+  transition: transform 0.08s;
+}
+
+.Hot.isOn .Cap,
+.Hot.isHit .Cap {
+  transform: translateY(3px);
+}
+
+.Hot.isOn {
+  filter: drop-shadow(0 0 9px #ff9d1f);
+}
+
+.Hot.isOn .Face {
+  fill: var(--amber);
+}
+
+.Hot.isHit .Face {
+  fill: #ff9f2e;
+}
+
+.isOn .Icon {
+  opacity: 1;
+}
+
+.Drag {
+  cursor: grab;
+  touch-action: none;
+}
+
+.Drive {
+  cursor: grab;
+  touch-action: none;
+  transition: transform 0.35s cubic-bezier(0.3, 1.3, 0.5, 1);
+  filter: drop-shadow(-6px 8px 5px rgba(60, 40, 20, 0.3));
+}
+
+.Drive.isDragged {
+  transition: none;
+  cursor: grabbing;
+}
+
+.Drive.isIn .Plug {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .Flow,
+  .Drive {
+    animation: none;
+    transition: none;
+  }
+}
+
+.Hot:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.Hot.isSelected .Face {
+  stroke: var(--ink);
+  stroke-width: 4;
+}
