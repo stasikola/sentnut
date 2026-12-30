@@ -333,3 +333,26 @@ body { --head: 58px; }
   .Mast nav { font-size: 12px; }
   .Brand svg { width: 23px; }
 }
+
+.Scenes {
+  display: flex;
+  height: 48px;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(3px, 1vw, 12px);
+  background: #f7f3eb;
+}
+.Scenes + .Viewport { height: calc(100% - var(--head) - 48px); }
+.Reading .Scenes { display: none; }
+.Scenes button {
+  font: 600 clamp(11px, 3vw, 14px)/1 system-ui, sans-serif;
+  background: var(--color);
+  color: #24211d;
+  border: 0;
+  border-radius: 20px;
+  height: 34px;
+  padding: 0 clamp(5px, 2vw, 18px);
+  cursor: pointer;
+}
+.Scenes button[aria-pressed=true] { background: var(--ink); color: var(--color); }
+.Scenes button:disabled { opacity: .45; cursor: default; }

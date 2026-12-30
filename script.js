@@ -671,17 +671,19 @@ function createKnob(knob, { label, value, onChange }) {
 function createDrive(root, id, home) {
   const t = tracks[id]
   const node = Art.drive(root, t.color, t.edge)
-  asButton(node, t.name)
+  let moved = false
+  asButton(node, t.name, event => {
+    if (!moved || !event?.detail) toggleDrive(id)
+  })
   driveNodes[id] = { node, home }
 
   node.addEventListener('pointerdown', (e) => {
     e.preventDefault()
     node.setPointerCapture(e.pointerId)
-    const start = toStage(e)
-    let moved = false
+    moved = false
     node.onpointermove = (m) => {
       const [x, y] = toStage(m)
-      if (Math.hypot(x - start[0], y - start[1]) > 8) moved = true
+      if (Math.hypot(m.clientX - e.clientX, m.clientY - e.clientY) > 10) moved = true
       if (!moved) return
       node.classList.add('isDragged')
       node.classList.remove('isIn')
@@ -690,7 +692,7 @@ function createDrive(root, id, home) {
     node.onpointerup = (u) => {
       node.onpointermove = node.onpointerup = node.onpointercancel = null
       node.classList.remove('isDragged')
-      if (!moved) return toggleDrive(id)
+      if (!moved) return
       const [x, y] = toStage(u)
       const slot = Art.ports.findIndex(([px, py]) => Math.abs(x - px) < 55 && Math.abs(y - py) < 100)
       // Бросили мимо хаба: флешка возвращается на стол
@@ -710,12 +712,6 @@ function createDrive(root, id, home) {
       node.classList.remove('isDragged')
       placeDrive(id)
     }
-  })
-  node.addEventListener('keydown', (e) => {
-    if (e.key !== 'Enter' && e.key !== ' ') return
-    e.preventDefault()
-    e.stopPropagation()
-    toggleDrive(id)
   })
   placeDrive(id)
 }
@@ -876,6 +872,27 @@ requestAnimationFrame(draw)
 function setupGuide() {
   const byId = id => document.getElementById(id)
   const controls = []
+  const scenes = new Map()
+  if (!document.querySelector('script[src="usb-demo.js"]')) {
+    const bar = document.createElement('div')
+    bar.className = 'Scenes'
+    bar.setAttribute('role', 'group')
+    bar.setAttribute('aria-label', 'Запустить сцену. Повторное нажатие отключает её')
+    for (const id of Object.keys(driveNodes)) {
+      const button = document.createElement('button')
+      button.style.setProperty('--color', tracks[id].color)
+      button.onclick = () => {
+        if (!powered) return
+        const stop = track === id
+        // Убираем неактивные флешки первыми, чтобы не запускать их заново.
+        for (const other of [...history]) ejectDrive(other)
+        if (!stop) insertDrive(id)
+      }
+      scenes.set(id, button)
+      bar.append(button)
+    }
+    byId('viewport').before(bar)
+  }
   const shortKey = code => code === 'Space' ? 'Пробел' : code?.replace(/^(Digit|Key)/, '')
   function control(group, name, icon, code, node, action, color, needsSelection = false) {
     const button = document.createElement('button')
@@ -925,6 +942,11 @@ function setupGuide() {
   const power = byId('guidePower')
   power.onclick = togglePower
   function reflect() {
+    for (const [id, button] of scenes) {
+      button.disabled = !powered
+      button.setAttribute('aria-pressed', track === id)
+      button.textContent = (track === id ? '■ ' : '▶ ') + tracks[id].name.slice(8, -1)
+    }
     if (byId('map').hidden) return
     power.textContent = powered ? 'Выключить питание' : 'Включить питание'
     byId('guideSelection').textContent = selected ? 'Выбран звук «' + nameOf(selected) + '»' : 'Звук не выбран'
