@@ -1,5 +1,5 @@
 // Локальный стенд macOS. Накопители остаются доступными только для чтения метаданных.
-;(() => {
+;(async () => {
   const panel = document.createElement('div')
   panel.className = 'UsbPanel'
   const button = document.createElement('button')
@@ -13,16 +13,28 @@
   const colors = Object.keys(tracks).filter(id => tracks[id].scene)
   const names = { green: '🟢 Утро', blue: '🔵 Ночь', orange: '🟠 Шторм', yellow: '🟡 Новый год' }
   const store = 'island.media.v1'
-  const saved = JSON.parse(localStorage.getItem(store) || '{}')
+  button.disabled = true
+  button.textContent = 'Загрузка SD / USB…'
+  const local = JSON.parse(localStorage.getItem(store) || '{}')
+  const shared = await fetch('/bindings').then(r => r.json()).catch(() => undefined)
+  const saved = shared ?? local
   const bindings = new Map(Object.entries(saved))
   const inserted = new Set()
   let devices = null
   let armed = false
   let offline = false
 
+  let pending = Promise.resolve()
   function save() {
-    localStorage.setItem(store, JSON.stringify(Object.fromEntries(bindings)))
+    const body = JSON.stringify(Object.fromEntries(bindings))
+    localStorage.setItem(store, body)
+    pending = pending.then(async () => {
+      const result = await fetch('/bindings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body })
+      if (!result.ok) throw new Error()
+    }).catch(() => { summary.textContent = 'Привязки сохранены только в браузере' })
   }
+
+  if (shared === null && bindings.size === 4) save()
 
   function assign(device, color) {
     const old = bindings.get(device.id)

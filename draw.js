@@ -293,6 +293,7 @@ const Art = (() => {
     draw(cap, shape(46, keyLift), 'none', { stroke: gradient([[0, '#ffffff', 0.9], [0.5, '#ffffff', 0], [1, '#000000', 0.18]], 0, 0, 1, 1), 'stroke-width': 3, 'pointer-events': 'none' })
     grain(cap, shape(55, keyLift))
     svg('path', { d: icon, class: 'Icon', transform: `${surface(map, u, v, keyLift)} translate(-15 -15) scale(1.25)` }, cap)
+    draw(g, box(map, u, v, 67, 68, 8, [2, -4]), 'transparent')
     return g
   }
 
@@ -383,6 +384,7 @@ const Art = (() => {
     if (icon) {
       svg('path', { d: icon, class: 'Icon', transform: `${surface(desk, u, v, PAD_LIFT)} translate(-18 -18) scale(1.5)` }, cap)
     }
+    draw(g, box(desk, u, v, 73, 75, 7, [1, -4]), 'transparent')
     return g
   }
 

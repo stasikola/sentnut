@@ -9,6 +9,7 @@ import threading
 import time
 import json
 import hashlib
+import re
 
 ROOT = Path(__file__).resolve().parent
 FILES = set("reset.css style.css tone.js samples.js sounds.js screen.js draw.js script.js usb-demo.js".split())
@@ -98,7 +99,38 @@ def watch():
         time.sleep(0.7)
 
 
+CONFIG = ROOT / ".island-bindings.json"
+config_lock = threading.Lock()
+
+
 class Demo(BaseHTTPRequestHandler):
+    def do_POST(self):
+        if (self.path != "/bindings" or self.headers.get("Host") != "127.0.0.1:8765"
+                or self.headers.get("Origin") != "http://127.0.0.1:8765"
+                or self.headers.get("Content-Type") != "application/json"):
+            return self.send_error(403)
+        try:
+            size = int(self.headers.get("Content-Length", 0))
+            if not 0 < size <= 16384:
+                return self.send_error(400)
+            entries = json.loads(self.rfile.read(size))
+            if not isinstance(entries, dict) or len(entries) > 4:
+                return self.send_error(400)
+            available = {"green", "blue", "orange", "yellow"}
+            for uid, item in entries.items():
+                if not re.fullmatch("[0-9a-f]{24}", uid) or not isinstance(item["name"], str):
+                    return self.send_error(400)
+                available.remove(item["color"])
+        except (ValueError, KeyError, TypeError):
+            return self.send_error(400)
+        with config_lock:
+            with tempfile.NamedTemporaryFile(mode="w", dir=ROOT, delete=False) as tmp:
+                json.dump(entries, tmp)
+            Path(tmp.name).replace(CONFIG)
+        self.send_response(204)
+        self.end_headers()
+
+
     def do_GET(self):
         if self.headers.get("Host") != "127.0.0.1:8765":
             return self.send_error(403)
@@ -118,6 +150,9 @@ class Demo(BaseHTTPRequestHandler):
                         updates.wait_for(lambda: present != state, timeout=10)
             except ConnectionError:
                 return
+        elif name == "bindings":
+            data = CONFIG.read_bytes() if CONFIG.exists() else b"null"
+            mime = "application/json"
         elif name in ("", "index.html"):
             data = (ROOT / "index.html").read_bytes().replace(
                 b"</head>", b'<script src="usb-demo.js" defer></script></head>')
