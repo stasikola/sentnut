@@ -161,7 +161,6 @@ const Art = (() => {
     for (let i = 0; i < 4; i++) {
       svg('path', { d: `M${-60 + i * 55} ${452 + i * 52}l320 -30l62 24l-318 36Z`, opacity: 0.8 - i * 0.14 }, light)
     }
-    svg('rect', { x: -400, y: -400, width: 2336, height: 1824, fill: radial([[0.55, '#6b564a', 0], [1, '#6b564a', 0.22]], 0.5, 0.5, 0.65), 'pointer-events': 'none' }, root)
   }
 
   // ─── Главный прибор ───
@@ -195,8 +194,11 @@ const Art = (() => {
     for (let i = 0; i < 8; i++) {
       draw(g, strip(0.2, 0.82, 205 + i * 17, 212 + i * 17), '#3f3932', { stroke: '#f4eee4', 'stroke-width': 0.8 })
     }
-    draw(g, strip(0.3, 0.7, 60, 150), '#8d8378', { stroke: '#f1ebe1', 'stroke-width': 2, 'stroke-linejoin': 'round' })
-    solid(g, strip(0.34, 0.66, 66, 100), [-7, 2], '#a8500c', gradient([[0, '#ffa24a'], [1, '#e76f10']]), 7)
+    const power = svg('g', { id: 'power' }, g)
+    draw(power, strip(0.08, 0.96, 51, 159), 'transparent')
+    draw(power, strip(0.3, 0.7, 60, 150), '#8d8378', { stroke: '#f1ebe1', 'stroke-width': 2, 'stroke-linejoin': 'round' })
+    const lever = svg('g', { class: 'Lever' }, power)
+    solid(lever, strip(0.34, 0.66, 66, 100), [-7, 2], '#a8500c', gradient([[0, '#ffa24a'], [1, '#e76f10']]), 7)
     solid(g, strip(0.34, 0.66, 440, 520), [-5, 2], '#5b82a8', gradient([[0, '#bcd9f2'], [1, '#7fabd3']]), 5)
 
     // боковая рифлёная крутилка
@@ -229,14 +231,8 @@ const Art = (() => {
         draw(g, circle(face, 130 + col * 13 + row * 6, 578 + row * 13, 3.4, [0, 0], 10), '#8b8074', { stroke: '#fbf7f0', 'stroke-width': 0.7 })
       }
     }
-    draw(g, circle(face, 340, 584, 11), '#ffb23c', { opacity: 0.4, filter: 'url(#tight)' })
-    draw(g, circle(face, 340, 584, 5), '#ffb23c', { stroke: '#8d6a35', 'stroke-width': 1.2 })
-
-    // гнёзда проводов на нижней грани
-    for (const u of [150, 370]) {
-      const [x, y] = add(face(u, 620), [DEPTH[0] * 0.4, DEPTH[1] * 0.4])
-      svg('rect', { x: x - 27, y: y - 10, width: 54, height: 17, rx: 8, fill: '#3f362e', stroke: '#f3ede3', 'stroke-width': 1.5, transform: `rotate(-5 ${x} ${y})` }, g)
-    }
+    draw(g, circle(face, 340, 584, 11), '#ffb23c', { class: 'Glow', opacity: 0.4, filter: 'url(#tight)' })
+    draw(g, circle(face, 340, 584, 5), '#ffb23c', { class: 'PowerLed', stroke: '#8d6a35', 'stroke-width': 1.2 })
   }
 
   const keyColors = {
@@ -249,21 +245,54 @@ const Art = (() => {
 
   const KEY_LIFT = [5, -7]
 
-  function key(root, i, color, isRound, icon) {
+  const winterFace = plane(600, 210, [[488, 1033], [1127, 1033], [1168, 1195], [468, 1195]])
+  const winterAt = i => [226 + i % 5 * 78, 64 + Math.floor(i / 5) * 84]
+  const winterJack = winterFace(226, 0)
+
+  function winterDevice(root) {
+    const g = svg('g', {}, root)
+    const [x, y] = winterJack
+    plug(svg('g', { transform: `translate(${x} ${y + 3}) scale(1 -1)` }, g), 0, 0, cableColors.winter)
+    const outline = box(winterFace, 300, 105, 600, 210, 32)
+    shadow(g, 815, 1223, 365, 34, 0.3)
+    blurred(g, outline.map(p => add(p, [-6, 43])), '#35251a', 0.4, 'tight')
+    solid(g, outline, [0, 39], k => `hsl(32 12% ${77 - k * 18}%)`,
+      gradient([[0, '#f8f4ec'], [0.55, '#ece5da'], [1, '#dbd1c3']], 0, 0, 0.6, 1), 30)
+    grain(g, outline)
+    draw(g, box(winterFace, 300, 105, 592, 202, 29), 'none', { stroke: '#fffaf0', 'stroke-width': 2.5 })
+    for (const x of [22, 578]) for (const y of [22, 188]) screw(g, winterFace, x, y, 9)
+    draw(g, box(winterFace, 100, 89, 156, 110, 18), '#504c47', { stroke: '#fffaf2', 'stroke-width': 2 })
+    draw(g, box(winterFace, 100, 88, 142, 96, 13), '#202323')
+    const lcd = svg('g', { class: 'WinterLCD', transform: surface(winterFace, 100, 88) }, g)
+    for (let i = 0; i < 3; i++) {
+      const w = 12 + i * 5, y = -24 + i * 11
+      svg('path', { d: `M0 ${y}l${w} 18h${-2*w}Z`, fill: ['#f9edcc','#b8d7dc','#90b7cc'][i] }, lcd)
+    }
+    svg('path', { d: 'M0 -36L2 -31L7 -30L2 -28L0 -23L-2 -28L-7 -30L-2 -31Z', fill: '#ffb341' }, lcd)
+    for (let i = 0; i < 10; i++) {
+      svg('circle', { cx: (i < 5 ? -1 : 1) * (32 + i * 13 % 29), cy: -25 + i % 5 * 12, r: 1.8, fill: '#f8ecd5' }, lcd)
+      svg('rect', { x: -53 + i * 11, y: 28, width: 7, height: 4, rx: 2, class: 'WinterBar', fill: '#655f55' }, lcd)
+    }
+    for (let i = 0; i < 12; i++) draw(g, circle(winterFace, 45 + i * 10, 169, 2.6), '#877e72')
+  }
+
+  function key(root, i, color, isRound, icon, winter = false) {
     const [light, mid, dark] = keyColors[color]
-    const [u, v] = keyAt(i)
+    const map = winter ? winterFace : face
+    const [u, v] = winter ? winterAt(i) : keyAt(i)
+    const keyLift = winter ? [1, -9] : KEY_LIFT
     const shape = (size, lift) =>
-      isRound ? circle(face, u, v, size / 2 + 1, lift) : box(face, u, v, size, size, 13, lift)
+      isRound ? circle(map, u, v, size / 2 + 1, lift) : box(map, u, v, size, size, 13, lift)
     const g = svg('g', {}, root)
     // углубление в корпусе
     draw(g, shape(64, [0, 0]), '#b4a797', { stroke: '#fffaf1', 'stroke-width': 1.5 })
     blurred(g, shape(56, [-4, 6]), '#2f2217', 0.5, 'tight')
     const cap = svg('g', { class: 'Cap' }, g)
-    solid(cap, shape(55, KEY_LIFT), [-KEY_LIFT[0], -KEY_LIFT[1]], dark, dark, 8)
-    draw(cap, shape(55, KEY_LIFT), gradient([[0, light], [1, mid]], 0, 0, 0.6, 1), { class: 'Face' })
-    draw(cap, shape(46, KEY_LIFT), 'none', { stroke: gradient([[0, '#ffffff', 0.9], [0.5, '#ffffff', 0], [1, '#000000', 0.18]], 0, 0, 1, 1), 'stroke-width': 3, 'pointer-events': 'none' })
-    grain(cap, shape(55, KEY_LIFT))
-    svg('path', { d: icon, class: 'Icon', transform: `${surface(face, u, v, KEY_LIFT)} translate(-15 -15) scale(1.25)` }, cap)
+    solid(cap, shape(55, keyLift), [-keyLift[0], -keyLift[1]], dark, dark, 8)
+    draw(cap, shape(55, keyLift), gradient([[0, light], [1, mid]], 0, 0, 0.6, 1), { class: 'Face' })
+    draw(cap, shape(46, keyLift), 'none', { stroke: gradient([[0, '#ffffff', 0.9], [0.5, '#ffffff', 0], [1, '#000000', 0.18]], 0, 0, 1, 1), 'stroke-width': 3, 'pointer-events': 'none' })
+    grain(cap, shape(55, keyLift))
+    svg('path', { d: icon, class: 'Icon', transform: `${surface(map, u, v, keyLift)} translate(-15 -15) scale(1.25)` }, cap)
     return g
   }
 
@@ -276,7 +305,7 @@ const Art = (() => {
     const top = circle(map, u, v, r, lift, 90)
     if (glow) {
       blurred(g, circle(map, u, v, r * 1.42), '#ff9d1f', 0.95, 'tight').setAttribute('class', 'Glow')
-      draw(g, circle(map, u, v, r * 1.22), '#ffd58a', { stroke: '#fff3da', 'stroke-width': 2 })
+      draw(g, circle(map, u, v, r * 1.22), '#ffd58a', { class: 'Glow', stroke: '#fff3da', 'stroke-width': 2 })
     }
     blurred(g, circle(map, u - r * 0.25, v + r * 0.25, r * 1.08), '#2f2217', glow ? 0.25 : 0.5, 'tight')
     solid(g, top, [-lift[0], -lift[1]], '#8f887f', '#8f887f', 24)
@@ -336,7 +365,7 @@ const Art = (() => {
     grain(g, outline, 'brushed')
     draw(g, box(desk, 240, 170, 472, 332, 35), 'none', { stroke: gradient([[0, '#ffffff'], [0.6, '#ffffff', 0.5], [1, '#8f8880']], 0, 0, 1, 1), 'stroke-width': 2.5 })
     for (const [u, v] of [[455, 24], [455, 316]]) screw(g, desk, u, v, 7)
-    // разъём и штекер белого провода
+    // разъём и штекер провода контроллера
     draw(g, circle(desk, 276, 18, 15), '#5e574f', { stroke: '#f6f3ee', 'stroke-width': 2 })
   }
 
@@ -389,36 +418,59 @@ const Art = (() => {
 
   // ─── Провода ───
 
+
+  const cableColors = {
+    white: ['#9e9689', '#d2c8b7', '#ebe3d5'],
+    winter: ['#91877b', '#c4b8aa', '#e4dbce'],
+    orange: ['#827d76', '#b9b4ae', '#dcd8d3']
+  }
+
   function cables(root) {
-    const out = (u) => add(face(u, 620), [DEPTH[0] * 0.4, DEPTH[1] * 0.4 + 2])
+    const out = (u) => add(face(u, 620), [DEPTH[0] * 0.4, DEPTH[1] * 0.4])
     const [ax, ay] = out(150)
     const [bx, by] = out(370)
+    const [cx, cy] = out(260)
+    const [wx, wy] = winterJack
     const [jx, jy] = [jack[0], jack[1] - 46]
+    const [hx, hy] = hubJack
+    // Вертикальные касательные у штекеров, плавные изгибы на столе.
     const paths = {
-      white: `M${ax} ${ay + 48}C${ax + 22} ${ay + 100} ${ax + 40} ${ay + 150} ${ax} ${ay + 165}C${ax - 75} ${ay + 190} ${ax - 170} ${ay + 130} ${ax - 250} ${ay + 70}C${jx + 70} ${jy - 50} ${jx} ${jy - 70} ${jx} ${jy}`,
-      orange: `M${bx} ${by + 48}C${bx + 6} ${by + 110} ${bx + 30} ${by + 140} ${bx + 75} ${by + 148}C${bx + 150} ${by + 162} ${1150} 705 ${1245} 702C1315 702 1340 718 1340 744`
+      winter: `M${cx} ${cy + 48}
+        C${cx} 778 ${wx} 800 ${wx} ${wy - 45}`,
+      white: `M${ax} ${ay + 48}
+        C${ax} 704 748 738 687 738
+        C596 738 572 565 463 565
+        C405 565 ${jx} 592 ${jx} ${jy}`,
+      orange: `M${bx} ${by + 48}
+        C${bx} 683 1004 707 1072 707
+        C1137 707 1191 669 1254 669
+        C1303 669 ${hx} 693 ${hx} ${hy - 48}`
     }
-    const colors = { white: ['#b8afa5', '#e9e3dc', '#ffffff'], orange: ['#a84f06', '#ef821f', '#ffc387'] }
+    const colors = cableColors
     const flow = {}
     for (const [name, d] of Object.entries(paths)) {
       const [edge, fill, shine] = colors[name]
       const line = (stroke, width, extra = {}) =>
         svg('path', { d, fill: 'none', stroke, 'stroke-width': width, 'stroke-linecap': 'round', 'pointer-events': 'none', ...extra }, root)
-      line('#4a362a', 13, { opacity: 0.3, transform: 'translate(-5 17)', filter: 'url(#tight)' })
+      line('#4a362a', 15, { opacity: 0.32, transform: 'translate(-3 7)', filter: 'url(#tight)' })
       line(edge, 14)
       line(fill, 10, { transform: 'translate(0 -1)' })
       line(shine, 3, { transform: 'translate(1 -3)', filter: 'url(#hair)' })
       flow[name] = line(name === 'white' ? '#ffae2b' : '#fff4d6', 6, { class: 'Flow' })
     }
-    plug(root, ax, ay, colors.white)
-    plug(root, bx, by, colors.orange)
+    // Наклон нижней грани сохраняем по ширине гнезда, ось кабеля вертикальна.
+    for (const [x, y, palette] of [[ax, ay, colors.white], [cx, cy, colors.winter], [bx, by, colors.orange]]) {
+      const socket = svg('g', { transform: `translate(${x} ${y}) skewY(-5)` }, root)
+      svg('rect', { x: -22, y: -7, width: 44, height: 14, rx: 7, fill: '#574f47', stroke: '#eee7de', 'stroke-width': 1.2 }, socket)
+      plug(socket, 0, 0, palette, 4)
+    }
     return flow
   }
 
   // Штекер с гофрой, (x, y) — верхняя середина
-  function plug(root, x, y, [edge, fill, shine]) {
+  function plug(root, x, y, [edge, fill, shine], inset = 0) {
     const body = gradient([[0, edge], [0.3, shine], [0.65, fill], [1, edge]], 0, 0, 1, 0)
-    svg('rect', { x: x - 20, y: y - 2, width: 40, height: 32, rx: 8, fill: body, stroke: edge, 'stroke-width': 1 }, root)
+    svg('rect', { x: x - 20, y: y - 2 - inset, width: 40, height: 32 + inset, rx: 8, fill: body, stroke: edge, 'stroke-width': 1 }, root)
     for (let i = 0; i < 3; i++) {
       svg('rect', { x: x - 13 + i, y: y + 31 + i * 7, width: 26 - i * 2, height: 6, rx: 3, fill: body, stroke: edge, 'stroke-width': 0.8 }, root)
     }
@@ -430,13 +482,15 @@ const Art = (() => {
     shadow(root, x - 8, y + 4, 22, 9, 0.4, 'tight')
     const metal = gradient([[0, '#7b746b'], [0.35, '#fbf8f3'], [1, '#6f685f']], 0, 0, 1, 0)
     svg('rect', { x: x - 14, y: y - 12, width: 28, height: 15, rx: 4, fill: metal }, root)
-    const body = gradient([[0, '#c3bab0'], [0.3, '#ffffff'], [1, '#c8bfb5']], 0, 0, 1, 0)
-    svg('rect', { x: x - 17, y: y - 48, width: 34, height: 38, rx: 9, fill: body, stroke: '#b8afa5' }, root)
+    const [edge, fill, shine] = cableColors.white
+    const body = gradient([[0, edge], [0.3, shine], [0.65, fill], [1, edge]], 0, 0, 1, 0)
+    svg('rect', { x: x - 17, y: y - 48, width: 34, height: 38, rx: 9, fill: body, stroke: edge }, root)
   }
 
   // ─── Пустой USB-хаб ───
 
   const top = plane(448, 60, [[944, 748], [1390, 778], [1360, 818], [912, 788]])
+  const hubJack = top(412, 27)
   const front = plane(448, 80, [[912, 788], [1360, 818], [1360, 896], [912, 866]])
   const ports = [62, 170, 278, 386].map((u) => front(u, 42).map(Math.round))
 
@@ -463,9 +517,12 @@ const Art = (() => {
       draw(g, box(front, u, 46, 46, 7, 1), gradient([[0, '#ffa64d'], [1, '#c75f08']]))
       for (let k = -1.5; k <= 1.5; k++) draw(g, box(front, u + k * 11, 43, 5, 2.5, 0), '#e8c36a')
     }
-    // гнездо оранжевого провода
-    shadow(g, 1334, 794, 24, 8, 0.4, 'tight')
-    plug(g, 1340, 742, ['#a84f06', '#ef821f', '#ffc387'])
+    // гнездо провода хаба
+    const [x, y] = hubJack
+    shadow(g, x - 5, y + 3, 24, 8, 0.4, 'tight')
+    draw(g, circle(top, 412, 27, 21), '#49423c', { stroke: '#eeeae5', 'stroke-width': 2 })
+    const connector = svg('g', { transform: `translate(${x} ${y}) scale(1 -1)` }, g)
+    plug(connector, 0, 0, cableColors.orange)
   }
 
   // Флешка: (0,0) — место, где корпус встречается со штекером
@@ -484,5 +541,5 @@ const Art = (() => {
     return g
   }
 
-  return { svg, setup, device, key, keyAt, screenQuad, tempoKnob, cables, controller, jackPlug, pad, slot, faderLine, faderCap, filterKnob, hub, ports, drive }
+  return { svg, setup, device, winterDevice, key, keyAt, screenQuad, tempoKnob, cables, controller, jackPlug, pad, slot, faderLine, faderCap, filterKnob, hub, ports, drive }
 })()

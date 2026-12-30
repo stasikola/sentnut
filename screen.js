@@ -62,7 +62,7 @@ const Screen = (() => {
 
   function sky(t) {
     const storm = Math.max(level.rain, level.thunder)
-    const night = level.night
+    const night = Math.max(level.night, winter)
     const g = ctx.createLinearGradient(0, 0, 0, H)
     g.addColorStop(0, mix(mix('6fb4e8', '5d6b7c', storm), '0b1030', night))
     g.addColorStop(0.75, mix(mix('ffe3b8', '9aa3ab', storm), '2d2f5e', night))
@@ -101,7 +101,7 @@ const Screen = (() => {
 
   function land() {
     const n = level.night
-    ctx.fillStyle = mix('8fb27c', '1f3140', n)
+    ctx.fillStyle = mix(mix('8fb27c', '1f3140', n), '9bb6d3', winter)
     ctx.beginPath()
     ctx.moveTo(0, 330)
     ctx.bezierCurveTo(150, 240, 280, 300, 420, 320)
@@ -109,7 +109,7 @@ const Screen = (() => {
     ctx.lineTo(800, H)
     ctx.lineTo(0, H)
     ctx.fill()
-    ctx.fillStyle = mix('e8c98f', '3a3b52', n)
+    ctx.fillStyle = mix(mix('e8c98f', '3a3b52', n), 'dcebf5', winter)
     ctx.fillRect(0, 360, W, 140)
   }
 
@@ -347,6 +347,40 @@ const Screen = (() => {
     }
   }
 
+  let winter = 0
+  let burstTime = -10
+  function snowScene(t) {
+    layer(winter, () => {
+      for (let i = 0; i < 3; i++) {
+        const y = 145 + 52 * i
+        const w = 67 + 29 * i
+        shape(['#38796c', '#296357', '#175347'][i], [[400,y],[400-w,y+125],[400+w,y+125]])
+        for (let j = 0; j < 6; j++) {
+          const x = 400 + (j - 2.5) * w * 0.28
+          dot(x, y + 100 + 10 * Math.sin(j * 0.65), 4 + Math.sin(t * 3 + j + i), ['#ffd477','#ff8651','#a5d9ff'][(j+i)%3])
+        }
+      }
+      shape('#ffd165', Array.from({length:10}, (_,i) => {
+        const a = i * Math.PI / 5
+        const r = i % 2 ? 10 : 24
+        return [400 + r*Math.sin(a), 144 - r*Math.cos(a)]
+      }))
+      const age = t - burstTime
+      if (age >= 0 && age < 1.5) {
+        const x = 100 + seeded(burstTime) * 575
+        for (let i = 0; i < 32; i++) {
+          const a = i * Math.PI / 16
+          const r = 116 * (1 - Math.exp(-age * 3)) * (i % 2 ? 1 : 0.68)
+          dot(x + Math.sin(a)*r, 110 + Math.cos(a)*r + age*age*42, 4 - age*2.5, i % 2 ? '#ffd064' : '#ff987b')
+        }
+      }
+      for (let i = 0; i < 115; i++) {
+        const y = (seeded(i + 8)*H + t*(22 + seeded(i)*50)) % H
+        dot(seeded(i + 20)*W + 14*Math.sin(i + t), y, 1 + seeded(i + 3)*2.5, '#ffffffcf')
+      }
+    })
+  }
+
   function render(time, values, hasMusic) {
     const t = time / 1000
     const { active } = state
@@ -354,7 +388,9 @@ const Screen = (() => {
     previous = t
     keys.forEach((k) => (clock[k] += dt * pace({ power: strength(k) })))
     keys.forEach((k) => (level[k] += ((active.has(k) ? 1 : 0) - level[k]) * 0.04))
-    const presence = Math.min(1, Math.max(...keys.map((k) => level[k])) * 2)
+    const snowy = winterKeys.some(k => active.has(k.id))
+    winter += ((snowy ? 1 : 0) - winter) * 0.05
+    const presence = Math.min(1, Math.max(winter, ...keys.map((k) => level[k])) * 2)
 
     ctx.fillStyle = '#232220'
     ctx.fillRect(0, 0, W, H)
@@ -376,6 +412,7 @@ const Screen = (() => {
       over(() => fire(clock.fire))
       over(() => frogs(clock.frogs))
       over(() => fireflies(clock.night))
+      over(() => snowScene(t))
       over(() => weather(clock.rain, clock.wind))
     })
 
@@ -400,6 +437,7 @@ const Screen = (() => {
   return {
     state,
     render,
+    firework() { burstTime = previous },
     lightning() {
       flash = 1
       let x = 150 + Math.random() * 500

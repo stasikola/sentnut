@@ -10,6 +10,7 @@ const tracks = {
     kick: [0, 4], snare: [2, 6]
   },
   green: {
+    scene: ['stream', 'wind', 'sea', 'birds'],
     name: 'Флешка «Утро»', color: '#a9d24a', edge: '#789a22', bpm: 100, wave: 'triangle', lead: 'triangle',
     bass: ['D2', 'A2', 'B1', 'G2'],
     chords: [['D4', 'F#4', 'A4'], ['C#4', 'E4', 'A4'], ['B3', 'D4', 'F#4'], ['B3', 'D4', 'G4']],
@@ -17,6 +18,7 @@ const tracks = {
     kick: [0, 4], snare: [2, 6]
   },
   blue: {
+    scene: ['stream', 'frogs', 'fire', 'night'],
     name: 'Флешка «Ночь»', color: '#8fc4ee', edge: '#5688b3', bpm: 68, wave: 'sine', lead: 'sine',
     bass: ['A1', 'F2', 'D2', 'E2'],
     chords: [['A3', 'C4', 'E4', 'G4'], ['F3', 'A3', 'C4', 'E4'], ['D3', 'F3', 'A3', 'C4'], ['E3', 'G3', 'B3', 'D4']],
@@ -24,17 +26,19 @@ const tracks = {
     kick: [0], snare: [4]
   },
   orange: {
-    name: 'Флешка «Танцы»', color: '#ff9433', edge: '#bd5c0a', bpm: 122, wave: 'square', lead: 'square',
+    scene: ['sea', 'wind', 'rain', 'thunder'],
+    name: 'Флешка «Шторм»', color: '#ff9433', edge: '#bd5c0a', bpm: 122, wave: 'square', lead: 'square',
     bass: ['F2', 'F2', 'G2', 'A2'],
     chords: [['F4', 'A4', 'C5'], ['D4', 'F4', 'A4'], ['G4', 'B4', 'D5'], ['A4', 'C5', 'E5']],
     melody: ['A5', 'C6', 'A5', 'G5', 'E5', 'G5', 'A5', 'E5'],
     kick: [0, 2, 4, 6], snare: [2, 6]
   },
   yellow: {
-    name: 'Флешка «Мечта»', color: '#f5cc41', edge: '#b48c0e', bpm: 80, wave: 'triangle', lead: 'sine',
-    bass: ['Eb2', 'C2', 'Ab1', 'Bb1'],
-    chords: [['Eb4', 'G4', 'Bb4', 'D5'], ['C4', 'Eb4', 'G4', 'Bb4'], ['Ab3', 'C4', 'Eb4', 'G4'], ['Bb3', 'D4', 'F4', 'Ab4']],
-    melody: ['G5', 'Bb5', 'F5', 'Eb5', 'D5', 'F5', 'G5', 'Bb4'],
+    scene: ['chords', 'bells', 'sparkle', 'fireworks', 'box'],
+    name: 'Флешка «Новый год»', color: '#f5cc41', edge: '#b48c0e', bpm: 116, wave: 'triangle', lead: 'sine',
+    bass: ['C2', 'F2', 'D2', 'G2'],
+    chords: [['C4', 'E4', 'G4'], ['F4', 'A4', 'C5'], ['D4', 'F4', 'A4'], ['G3', 'B3', 'D4']],
+    melody: ['E5', 'C5', 'A5', 'F5', 'D5', 'A5', 'B4', 'D5'],
     kick: [0, 5], snare: [4]
   }
 }
@@ -77,6 +81,19 @@ const icons = {
   stop: 'M7 7h10v10H7z'
 }
 
+const winterKeys = [
+  ['bells', 'Бубенцы', 'yellow', 'M5 15l2-3V9a5 5 0 0110 0v3l2 3v2H5zM10 20q2 3 4 0M12 2v2'],
+  ['blizzard', 'Метель', 'blue', 'M12 2v20M3 7l18 10M3 17L21 7M9 4l3 3 3-3M9 20l3-3 3 3M4 10l3-1-1-4M18 19l-1-4 3-1'],
+  ['steps', 'Хруст снега', 'cream', 'M4 13Q1 2 7 3q4 1 2 10zM5 16h4v3H6zM15 16Q12 6 18 6q5 1 2 10zM15 19h4l-1 3h-3z'],
+  ['fireworks', 'Фейерверк', 'orange', 'M12 2v5M3 11h5M16 11h5M5 4l4 4M19 4l-4 4M5 18l4-4M19 18l-4-4M12 14q0 6-3 8'],
+  ['chimes', 'Куранты', 'grey', 'M3 12a9 9 0 1018 0 9 9 0 10-18 0M12 6v6l4 2'],
+  ['gifts', 'Шорох подарков', 'cream', 'M3 8h18v4H3zM5 12v9h14v-9M12 8v13M12 8Q3 6 7 3q3-2 5 5Q15 0 18 4q2 3-6 4'],
+  ['glasses', 'Звон бокалов', 'cream', 'M4 3l7 2-2 6q-5 3-6-2zM6 12l-2 7M2 19l5 1M13 5l7-2 1 6q-1 5-6 2zM18 12l2 7M17 20l5-1'],
+  ['sleigh', 'Сани', 'blue', 'M2 18h16q5 0 3-5M4 6l2 7h12l-2-4H5M8 13v5M15 13v5'],
+  ['box', 'Музыкальная шкатулка', 'grey', 'M3 14h18v7H3zM3 14L1 8l6 1M14 9a3 2 0 11-6 0 3 2 0 116 0V2l6 2M11 17h2'],
+  ['sparkle', 'Волшебный перелив', 'yellow', 'M9 4l2 7 6 2-6 2-2 7-2-7-6-2 6-2zM18 1l1 4 4 1-4 1-1 4-1-4-4-1 4-1z']
+].map(([id, name, color, icon], index) => ({ id, name, color, icon, index, winter: true }))
+
 const keys = [
   { id: 'sea', name: 'Море', round: true, code: 'Digit1' },
   { id: 'gulls', name: 'Чайки', code: 'Digit2' },
@@ -92,10 +109,11 @@ const keys = [
   { id: 'bass', name: 'Бас', code: 'KeyS', music: true },
   { id: 'chords', name: 'Аккорды', code: 'KeyD', music: true },
   { id: 'melody', name: 'Мелодия', code: 'KeyF', music: true },
-  { id: 'stop', name: 'Выключить всё', round: true, code: 'Space' }
+  { id: 'stop', name: 'Выключить всё', round: true, code: 'Space' },
+  ...winterKeys
 ]
 
-// Пэды: два верхних ряда меняют все звуки, два нижних — ударные
+// Пэды: верхние два ряда меняют выбранный звук, нижние — весь микс
 const pads = [
   { fx: 'echo', name: 'Эхо', code: 'KeyZ' },
   { fx: 'cave', name: 'Пещера', code: 'KeyX' },
@@ -103,15 +121,21 @@ const pads = [
   { fx: 'radio', name: 'Старое радио', code: 'KeyV' },
   { fx: 'waves', name: 'Плывущий звук', code: 'KeyB' },
   { fx: 'shake', name: 'Дрожь', code: 'KeyN' },
-  { drum: 'BT7A0D7', name: 'Бочка' },
-  { drum: 'ST0T3S7', name: 'Малый' },
-  { drum: 'HHCD6', name: 'Хэт' },
-  { drum: 'HANDCLP1', name: 'Хлопок' },
-  { drum: 'LT3D3', name: 'Том' },
-  { drum: 'CSHD4', name: 'Крэш' }
+  { mix: 'dub', name: 'Даб-эхо', code: 'KeyY' },
+  { mix: 'lp', name: 'Фильтр низких частот', code: 'KeyU' },
+  { mix: 'wow', name: 'Детонация плёнки', code: 'KeyI' },
+  { mix: 'comp', name: 'Компрессия', code: 'KeyH' },
+  { mix: 'swing', name: 'Свинг', code: 'KeyJ' },
+  { mix: 'half', name: 'Половинный темп', code: 'KeyK' }
 ]
 
 const padIcons = {
+  dub: 'M3 8h13a5 5 0 010 10H9M7 4L3 8l4 4M12 15l-3 3 3 3',
+  lp: 'M2 6h7c6 0 5 12 13 12M3 12v6M7 12v6M11 15v3',
+  wow: 'M2 12a5 5 0 1010 0 5 5 0 10-10 0M12 12a5 5 0 1010 0 5 5 0 10-10 0M7 12h.2M17 12h.2M7 17h10',
+  comp: 'M3 10h18M3 14h18M12 2v5M9 4l3 3 3-3M12 22v-5M9 20l3-3 3 3',
+  swing: 'M5 19L9 5h6l4 14zM4 19h16M12 16l7-12M15 7l4 2',
+  half: 'M3 6l3-2v8M3 12h6M5 21L19 3M15 14c0-5 9-3 5 1l-5 5h6',
   echo: 'M5 12h.1M9 8q4 4 0 8M13 5q7 7 0 14M17 2q10 10 0 20',
   cave: 'M2 21q0-18 10-18t10 18M8 21q0-9 4-9t4 9',
   water: 'M12 3q7 9 6 13a6 6 0 01-12 0q-1-4 6-13',
@@ -131,6 +155,7 @@ const defaults = { volume: 0.7, power: 0.5, tone: 0.5, pan: 0.5 }
 
 // ─── Аудио ───────────────────────────────────────────────────────────
 
+let powered = true
 let audio = null
 let track = 'base'
 let selected = null // звук, который сейчас регулирует контроллер
@@ -142,6 +167,7 @@ const padNodes = []
 const keyButtons = {}
 const driveNodes = {}
 const slots = [null, null, null, null]
+const sceneLayers = new Set()
 let history = [] // порядок вставки флешек: играет последняя
 let flow = {}
 
@@ -218,15 +244,24 @@ function initWebAudio() {
   Tone.start()
 
   const analyser = new Tone.Analyser('waveform', 512)
-  const master = new Tone.Limiter(-2).toDestination()
-  master.connect(analyser)
+  const master = new Tone.Gain(1)
+  const limiter = new Tone.Limiter(-2).toDestination()
+  const wow = new Tone.Vibrato({ frequency: 0.55, depth: 0.2, wet: 0 })
+  const lp = new Tone.Filter(18000, 'lowpass')
+  const comp = new Tone.Compressor(-14, 3)
+  const makeup = new Tone.Gain(1)
+  const dub = new Tone.Gain(0)
+  const delay = new Tone.FeedbackDelay({ delayTime: '8n.', feedback: 0.42, wet: 1, maxDelay: 2 })
+  master.chain(dub, delay, new Tone.Filter(2600, 'lowpass'), wow)
+  master.chain(wow, lp, comp, makeup, limiter)
+  limiter.connect(analyser)
 
   audio = {
     analyser,
     master,
     echo: new Tone.FeedbackDelay({ delayTime: 0.33, feedback: 0.55, wet: 1 }).connect(master),
     cave: new Tone.Reverb({ wet: 1, decay: 6 }).connect(master),
-    drums: {},
+    mix: { wow, lp, comp, makeup, dub, delay },
     beatDrums: {},
     layers: {}
   }
@@ -241,7 +276,6 @@ function initWebAudio() {
   Object.entries(drumSamples).forEach(async ([name, data]) => {
     const bytes = Uint8Array.from(atob(data), (c) => c.charCodeAt(0))
     const buffer = await Tone.getContext().rawContext.decodeAudioData(bytes.buffer)
-    audio.drums[name] = new Tone.Player(buffer).connect(master)
     audio.beatDrums[name] = new Tone.Player(buffer).connect(audio.layers.beat)
   })
 
@@ -251,7 +285,8 @@ function initWebAudio() {
 
 function initTransport() {
   const transport = Tone.getTransport()
-  transport.bpm.value = tracks[track].bpm
+  transport.swingSubdivision = '8n'
+  setTempo(tracks[track].bpm, 0)
   knobs.tempo.set((tracks[track].bpm - 50) / 110)
   transport.start()
 }
@@ -263,12 +298,17 @@ function initParts() {
   audio.synths = { bass, melody }
   applyTimbre()
   let step = 0
+  audio.restartPhrase = () => { step = 0 }
 
   // Один шаг = восьмая нота, круг = 4 такта
   new Tone.Loop((time) => {
     const t = tracks[track]
     const bar = Math.floor(step / 8) % 4
     const beat = step % 8
+
+    if (track === 'yellow') {
+      for (const kit of Object.values(natureKits)) kit.pulse?.(step % 32, time)
+    }
 
     // Сила партии: мало — редкие ноты, много — плотнее
     const power = (id) => settingsOf(id).power
@@ -298,7 +338,6 @@ function initParts() {
         const player = audio.beatDrums[name]
         if (!player?.loaded) return
         player.start(time)
-        Tone.getDraw().schedule(() => flashPad(pads.findIndex((p) => p.drum === name)), time)
       })
     }
     step++
@@ -320,8 +359,7 @@ function applyTimbre() {
 function toggle(id) {
   initWebAudio()
   if (id === 'stop') {
-    ;[...playing].forEach((p) => setPlaying(p, false))
-    select(null)
+    stopAll()
     return
   }
   if (!playing.has(id)) {
@@ -335,14 +373,39 @@ function toggle(id) {
   }
 }
 
+function stopAll() {
+  for (const id of playing) setPlaying(id, false)
+  select(null)
+}
+
+function togglePower() {
+  powered = !powered
+  const power = document.getElementById('power')
+  power.setAttribute('aria-checked', powered)
+  document.getElementById('stage').classList.toggle('isOff', !powered)
+  document.querySelectorAll('#art .Hot').forEach(node => {
+    if (node !== power) node.setAttribute('tabindex', powered ? 0 : -1)
+  })
+  if (audio) Tone.getDestination().mute = !powered
+  if (!powered) {
+    stopAll()
+    pads.forEach((pad, i) => {
+      if (mixEffects.has(pad.mix)) hitPad(i)
+    })
+  }
+}
+
 function setPlaying(id, on) {
   on ? playing.add(id) : playing.delete(id)
+  if (!on) sceneLayers.delete(id)
+  else if (tracks[track].scene?.includes(id)) sceneLayers.add(id)
 
   if (isMusic(id)) {
     audio.layers[id].gain.rampTo(on ? 1 : 0, 0.15)
   } else if (on) {
     const kit = createKit(channelOf(id).input, settingsOf(id))
-    natureSounds[id](kit, () => Screen.lightning())
+    if (track === 'yellow' && festiveSounds[id]) festiveSounds[id](kit)
+    else natureSounds[id](kit, () => Screen.lightning())
     natureKits[id] = kit
     Screen.state.active.add(id)
   } else {
@@ -351,6 +414,8 @@ function setPlaying(id, on) {
     Screen.state.active.delete(id)
   }
 
+  const winter = winterKeys.find(k => k.id === id)
+  if (winter) document.querySelectorAll('.WinterBar')[winter.index].classList.toggle('isLit', on)
   keyButtons[id].classList.toggle('isOn', on)
   keyButtons[id].setAttribute('aria-pressed', on)
   updateCables()
@@ -385,6 +450,7 @@ function setParam(param, value) {
 }
 
 function updateCables() {
+  flow.winter.classList.toggle('isOn', winterKeys.some(k => playing.has(k.id)))
   flow.white.classList.toggle('isOn', selected !== null)
   flow.orange.classList.toggle('isOn', history.length > 0)
 }
@@ -414,15 +480,23 @@ function placeDrive(id) {
 }
 
 function switchTrack() {
+  // Снимаем только те слои, которые включила предыдущая флешка.
+  for (const id of sceneLayers) setPlaying(id, false)
   track = history.at(-1) || 'base'
-  Tone.getTransport().bpm.rampTo(tracks[track].bpm, 0.5)
+  setTempo(tracks[track].bpm, 0.5)
   knobs.tempo.set((tracks[track].bpm - 50) / 110)
   applyTimbre()
-  updateCables()
+  if (track === 'yellow') audio.restartPhrase()
+  const scene = tracks[track].scene || []
+  for (const id of scene) {
+    if (playing.has(id)) continue
+    setPlaying(id, true)
+  }
+  select(scene.at(-1) ?? [...playing].at(-1) ?? null)
 }
 
 function insertDrive(id, slot = slots.indexOf(null)) {
-  if (!driveNodes[id]) return
+  if (!powered || !driveNodes[id]) return
   initWebAudio()
   if (slots.includes(id)) return
   if (slots[slot] !== null) slot = slots.indexOf(null)
@@ -430,21 +504,17 @@ function insertDrive(id, slot = slots.indexOf(null)) {
   history.push(id)
   placeDrive(id)
   switchTrack()
-  // Если музыка молчит, флешка запускает все четыре партии
-  const parts = ['beat', 'bass', 'chords', 'melody']
-  if (!parts.some((p) => playing.has(p))) {
-    parts.forEach((p) => setPlaying(p, true))
-    select('melody')
-  }
 }
 
 function ejectDrive(id) {
+  if (!powered) return
   const slot = slots.indexOf(id)
   if (slot < 0) return placeDrive(id)
   initWebAudio()
   slots[slot] = null
   history = history.filter((d) => d !== id)
   placeDrive(id)
+  if (track !== id) return
   switchTrack()
 }
 
@@ -452,20 +522,54 @@ const toggleDrive = (id) => (slots.includes(id) ? ejectDrive(id) : insertDrive(i
 
 window.island = { insertDrive, ejectDrive, toggleDrive }
 
-function flashPad(index) {
-  const pad = padNodes[index]
-  if (!pad) return
-  pad.classList.add('isHit')
-  setTimeout(() => pad.classList.remove('isHit'), 110)
+const mixEffects = new Set()
+let baseTempo
+
+function setTempo(bpm, fade = 0.08) {
+  baseTempo = bpm
+  const actual = mixEffects.has('half') ? bpm / 2 : bpm
+  if (!fade) {
+    Tone.getTransport().bpm.value = actual
+    audio.mix.delay.delayTime.value = 45 / actual
+    return
+  }
+  Tone.getTransport().bpm.rampTo(actual, fade)
+  // Восьмая с точкой при фактическом темпе.
+  audio.mix.delay.delayTime.rampTo(45 / actual, fade)
 }
 
 function hitPad(index) {
-  const pad = pads[index]
-  if (pad.fx) return toggleEffect(pad.fx)
+  const { fx, mix } = pads[index]
+  if (fx) return toggleEffect(fx)
   initWebAudio()
-  const play = () => audio.drums[pad.drum]?.start()
-  audio.drums[pad.drum] ? play() : setTimeout(play, 150)
-  flashPad(index)
+  const on = !mixEffects.has(mix)
+  on ? mixEffects.add(mix) : mixEffects.delete(mix)
+  const { dub, delay, lp, wow, comp, makeup } = audio.mix
+  switch (mix) {
+    case 'dub':
+      dub.gain.rampTo(on ? 0.85 : 0, 0.02)
+      delay.feedback.rampTo(on ? 0.7 : 0.42, 0.05)
+      break
+    case 'lp':
+      lp.frequency.rampTo(on ? 450 : 18000, on ? 0.18 : 0.25)
+      break
+    case 'wow':
+      wow.wet.rampTo(on ? 1 : 0, 0.05)
+      break
+    case 'comp':
+      comp.threshold.rampTo(on ? -30 : -14, 0.05)
+      comp.ratio.rampTo(on ? 6 : 3, 0.05)
+      makeup.gain.rampTo(on ? 1.7 : 1, 0.05)
+      break
+    case 'swing':
+      Tone.getTransport().swing = on ? 0.3 : 0
+      break
+    case 'half':
+      setTempo(baseTempo)
+      break
+  }
+  padNodes[index].classList.toggle('isOn', on)
+  padNodes[index].setAttribute('aria-pressed', on)
 }
 
 // ─── Интерфейс ───────────────────────────────────────────────────────
@@ -486,7 +590,7 @@ function asButton(node, name, onPress) {
     if (e.key !== 'Enter' && e.key !== ' ') return
     e.preventDefault()
     e.stopPropagation()
-    onPress()
+    if (!e.repeat) onPress()
   })
 }
 
@@ -542,14 +646,16 @@ function draggable(node, label, get, set, fromDrag) {
 }
 
 function createKnob(knob, { label, value, onChange }) {
+  let refresh
   const state = {
     value,
     set(v) {
       state.value = v
       knob.turn(v)
+      refresh?.(v)
     }
   }
-  draggable(
+  refresh = draggable(
     knob.node,
     label,
     () => state.value,
@@ -589,7 +695,14 @@ function createDrive(root, id, home) {
       const slot = Art.ports.findIndex(([px, py]) => Math.abs(x - px) < 55 && Math.abs(y - py) < 100)
       // Бросили мимо хаба: флешка возвращается на стол
       if (slot < 0) return ejectDrive(id)
-      if (slots.includes(id)) ejectDrive(id)
+      const current = slots.indexOf(id)
+      if (current >= 0) {
+        if (slots[slot] === null) {
+          slots[current] = null
+          slots[slot] = id
+        }
+        return placeDrive(id)
+      }
       insertDrive(id, slot)
     }
     node.onpointercancel = () => {
@@ -613,10 +726,17 @@ function createInterface() {
   const root = document.getElementById('art')
   Art.setup(root)
   Art.device(root)
+  const power = document.getElementById('power')
+  asButton(power, 'Питание', togglePower)
+  power.setAttribute('role', 'switch')
+  power.setAttribute('aria-checked', powered)
   flow = Art.cables(root)
+  Art.winterDevice(root)
 
   keys.forEach((key, i) => {
-    const node = Art.key(root, i, keyLooks[i], key.round, icons[key.id])
+    const node = key.winter
+      ? Art.key(root, key.index, key.color, key.index === 9, key.icon, true)
+      : Art.key(root, i, keyLooks[i], key.round, icons[key.id])
     asButton(node, key.name, () => toggle(key.id))
     if (key.id !== 'stop') node.setAttribute('aria-pressed', false)
     keyButtons[key.id] = node
@@ -625,24 +745,14 @@ function createInterface() {
   knobs.tempo = createKnob(Art.tempoKnob(root), {
     value: 0.36,
     label: 'Темп музыки',
-    onChange: (v) => audio && (Tone.getTransport().bpm.value = 50 + v * 110)
+    onChange: (v) => audio && setTempo(50 + v * 110)
   })
 
   Art.controller(root)
   pads.forEach((pad, i) => {
-    const node = Art.pad(root, i, padIcons[pad.fx])
-    if (pad.fx) node.setAttribute('aria-pressed', false)
-    asButton(node, pad.name)
-    node.addEventListener('pointerdown', (e) => {
-      e.preventDefault()
-      hitPad(i)
-    })
-    node.addEventListener('keydown', (e) => {
-      if (e.key !== 'Enter' && e.key !== ' ') return
-      e.preventDefault()
-      e.stopPropagation()
-      hitPad(i)
-    })
+    const node = Art.pad(root, i, padIcons[pad.fx || pad.mix])
+    node.setAttribute('aria-pressed', false)
+    asButton(node, pad.name, () => hitPad(i))
     padNodes.push(node)
   })
 
@@ -691,12 +801,14 @@ function createInterface() {
   Object.entries(homes).forEach(([id, home]) => createDrive(root, id, home))
 
   document.addEventListener('keydown', (e) => {
-    if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return
+    if (!document.getElementById('about').hidden || e.target.closest('select, summary')) return
+    if (e.code === 'Space' && e.target.closest('.Guide button')) return
+    if (!powered || e.repeat || e.metaKey || e.ctrlKey || e.altKey) return
     // 6–9 вставляют и вынимают флешки (сюда же может "печатать" внешняя плата)
     const driveId = { Digit6: 'green', Digit7: 'blue', Digit8: 'orange', Digit9: 'yellow' }[e.code]
     if (driveId) return toggleDrive(driveId)
-    const pad = pads.find((p) => p.code === e.code)
-    if (pad) return toggleEffect(pad.fx)
+    const index = pads.findIndex((p) => p.code === e.code)
+    if (index >= 0) return hitPad(index)
     if (e.code === 'Space' && e.target.closest('button')) return
     const key = keys.find((k) => k.code === e.code)
     if (!key) return
@@ -727,7 +839,7 @@ function resize() {
   const viewport = document.getElementById('viewport')
   const { clientWidth: width, clientHeight: height } = viewport
   // Видимая часть сцены, где стоят инструменты
-  const box = { x: 40, y: 0, w: 1440, h: 1024 }
+  const box = { x: 40, y: 0, w: 1440, h: 1270 }
   stageScale = Math.min(width / box.w, height / box.h)
   const left = (width - box.w * stageScale) / 2 - box.x * stageScale
   const top = (height - box.h * stageScale) / 2
@@ -736,6 +848,7 @@ function resize() {
 }
 
 function draw(time) {
+  if (!powered) return requestAnimationFrame(draw)
   const values = audio ? audio.analyser.getValue() : idleWave(time)
   const hasMusic = keys.some((k) => k.music && playing.has(k.id))
   Screen.render(time, playing.size ? values : idleWave(time), hasMusic)
@@ -758,3 +871,89 @@ fitToQuad(document.getElementById('screen'), 800, 500, Art.screenQuad)
 resize()
 window.addEventListener('resize', resize)
 requestAnimationFrame(draw)
+
+// Вкладки используют общий аудиограф и текущее состояние приборов.
+function setupGuide() {
+  const byId = id => document.getElementById(id)
+  const controls = []
+  const shortKey = code => code === 'Space' ? 'Пробел' : code?.replace(/^(Digit|Key)/, '')
+  function control(group, name, icon, code, node, action, color, needsSelection = false) {
+    const button = document.createElement('button')
+    const symbol = Art.svg('svg', { viewBox: '0 0 24 24', 'aria-hidden': true }, button)
+    Art.svg('path', { d: icon }, symbol)
+    button.style.setProperty('--key', color)
+    const label = document.createElement('span')
+    label.textContent = name
+    button.append(label)
+    if (code) {
+      const shortcut = document.createElement('kbd')
+      shortcut.textContent = shortKey(code)
+      button.append(shortcut)
+    }
+    button.onclick = action
+    byId(group).append(button)
+    controls.push({ button, node, needsSelection })
+  }
+  const palette = { cream: '#f5ead6', grey: '#d9d5ce', blue: '#bad9f2', yellow: '#ffda73', orange: '#ffa359' }
+  keys.forEach((key, i) => control(key.winter ? 'winterKeys' : 'mainKeys', key.name,
+    key.icon || icons[key.id], key.code, keyButtons[key.id], () => toggle(key.id), palette[key.color || keyLooks[i]]))
+  pads.forEach((pad, i) => control(pad.mix ? 'masterPads' : 'channelPads', pad.name,
+    padIcons[pad.fx || pad.mix], pad.code, padNodes[i], () => hitPad(i), palette.cream, !!pad.fx))
+  Object.entries(driveNodes).forEach(([id, drive], i) => {
+    const t = tracks[id]
+    const name = t.name.slice(8, -1)
+    control('driveKeys', name, 'M3 8h6v8H3zM9 5h12v14H9zM17 10v4', String(6 + i),
+      drive.node, () => toggleDrive(id), t.color)
+    const row = document.createElement('div')
+    row.style.setProperty('--key', t.color)
+    const title = document.createElement('strong')
+    title.textContent = name
+    const text = document.createElement('span')
+    text.textContent = t.scene.map(nameOf).join(' · ')
+    row.append(title, text)
+    byId('sceneList').append(row)
+  })
+  for (let i = 0; i < 21; i++) {
+    const x = 181 + i * 14
+    const h = (35 + 65 * Math.sin(i * 1.71) ** 2) * Math.sin(i * Math.PI / 21)
+    Art.svg('path', { d: `M${x} 156l15 -${h} 15 ${h}Z` }, byId('islandPines'))
+  }
+  for (let i = 0; i < 155; i++) {
+    const h = 2 + 30 * Math.sin(i * 0.14) ** 4 * Math.sin(i * 0.041) ** 2
+    Art.svg('path', { d: `M${18 + i * 6} ${212 - h}v${2*h}` }, byId('islandWave'))
+  }
+  const power = byId('guidePower')
+  power.onclick = togglePower
+  function reflect() {
+    if (byId('map').hidden) return
+    power.textContent = powered ? 'Выключить питание' : 'Включить питание'
+    byId('guideSelection').textContent = selected ? 'Выбран звук «' + nameOf(selected) + '»' : 'Звук не выбран'
+    for (const { button, node, needsSelection } of controls) {
+      button.disabled = !powered || (needsSelection && !selected)
+      if (node.hasAttribute('aria-pressed')) button.setAttribute('aria-pressed', node.getAttribute('aria-pressed'))
+      button.classList.toggle('Chosen', node.classList.contains('isSelected'))
+    }
+  }
+  const observer = new MutationObserver(reflect)
+  for (const { node } of controls) observer.observe(node, { attributes: true, attributeFilter: ['class', 'aria-pressed'] })
+  observer.observe(byId('power'), { attributes: true, attributeFilter: ['aria-checked'] })
+  function navigate() {
+    const page = ['#about', '#map'].includes(location.hash) ? location.hash : '#instrument'
+    for (const id of ['map', 'about']) byId(id).hidden = page !== '#' + id
+    const visible = page === '#instrument'
+    byId('viewport').inert = !visible
+    document.body.classList.toggle('Reading', !visible)
+    for (const link of document.querySelectorAll('.Mast nav a')) {
+      if (link.hash === page) {
+        link.setAttribute('aria-current', 'page')
+        document.title = visible ? 'Звуковой остров' : link.textContent + ' — Звуковой остров'
+      } else link.removeAttribute('aria-current')
+    }
+    if (!visible) byId(page.slice(1)).scrollTop = 0
+    reflect()
+    resize()
+  }
+  window.addEventListener('hashchange', navigate)
+  navigate()
+}
+setupGuide()

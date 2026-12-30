@@ -103,8 +103,7 @@ body {
   transition: transform 0.08s;
 }
 
-.Hot.isOn .Cap,
-.Hot.isHit .Cap {
+.Hot.isOn .Cap {
   transform: translateY(3px);
 }
 
@@ -114,10 +113,6 @@ body {
 
 .Hot.isOn .Face {
   fill: var(--amber);
-}
-
-.Hot.isHit .Face {
-  fill: #ff9f2e;
 }
 
 .isOn .Icon {
@@ -160,4 +155,181 @@ body {
 .Hot.isSelected .Face {
   stroke: var(--ink);
   stroke-width: 4;
+}
+
+.Lever {
+  transition: transform 140ms ease-out;
+}
+
+.isOff .Lever {
+  transform: translate(8px, 40px);
+}
+
+.isOff .Screen,
+.isOff .Glow,
+.isOff .Flow {
+  visibility: hidden;
+}
+
+.isOff .PowerLed {
+  fill: #675647;
+}
+
+.isOff .Hot:not(#power) {
+  pointer-events: none;
+}
+
+.isOff .WinterLCD {
+  visibility: hidden;
+}
+
+.WinterBar.isLit {
+  fill: #ffb341;
+}
+
+.UsbPanel {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  max-width: 96vw;
+}
+
+.UsbPanel > * {
+  padding: 9px 13px;
+  border: 1px solid #b9b4ae;
+  border-radius: 20px;
+  background: #fbf6ec;
+  color: #38332d;
+  font: 13px system-ui;
+  cursor: pointer;
+}
+
+.Viewport::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 56%, rgb(107 86 74 / 14%) 100%);
+}
+
+.UsbPanel {
+  align-items: flex-start;
+  z-index: 5;
+}
+
+.UsbPanel details[open] {
+  width: min(390px, 88vw);
+  cursor: default;
+  max-height: 75vh;
+  overflow: auto;
+  box-shadow: 0 6px 24px #46362326;
+}
+
+.UsbPanel summary { cursor: pointer; }
+.UsbPanel p { margin: 12px 0; line-height: 1.4; }
+.UsbPanel details div > :is(label, div) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  overflow-wrap: anywhere;
+  gap: 8px;
+  padding: 8px 0;
+  border-top: 1px solid #ded6cb;
+}
+.UsbPanel :is(select, details button) {
+  border-radius: 9px;
+  background: #ede6da;
+  padding: 6px;
+  font: inherit;
+  color: inherit;
+  border: 0;
+  cursor: pointer;
+}
+
+/* Навигация и справочные вкладки */
+body { --head: 58px; }
+.Mast, .Guide { font: 15px/1.5 system-ui, sans-serif; color: var(--ink); background: #f7f3eb; }
+.Mast {
+  display: flex;
+  align-items: center;
+  height: var(--head);
+  padding: 0 3vw;
+  gap: 4vw;
+  border-bottom: 1px solid #d5cec2;
+}
+.Mast a, .Guide a { text-decoration: none; color: inherit; }
+.Mast nav, .Brand { display: flex; align-items: center; }
+.Brand { gap: 8px; font-size: 17px; font-weight: 720; letter-spacing: -.04em; }
+.Mast nav { gap: 2vw; height: 100%; font-size: 14px; }
+.Mast nav a { height: 100%; display: grid; align-items: center; border-bottom: 3px solid transparent; padding-top: 3px; }
+.Mast nav a[aria-current] { border-color: #ef8129; font-weight: 650; }
+.Mast a:hover, .Return:hover { color: #a64b0b; }
+.Viewport, .Guide { height: calc(100% - var(--head)); }
+.Reading .Viewport { visibility: hidden; position: absolute; top: var(--head); }
+.Reading .UsbPanel, .Guide[hidden] { display: none; }
+.UsbPanel { left: auto; right: 2vw; top: 10px; justify-content: flex-end; }
+.Guide { overflow: auto; background: #f5f0e7; }
+.Sheet { max-width: 1090px; margin: auto; padding: 52px 5vw 90px; }
+.Sheet h1, .Sheet h2, .Sheet h3 { font-weight: 660; line-height: 1.12; letter-spacing: -.04em; }
+.Sheet h1 { font-size: clamp(36px, 5.3vw, 68px); }
+.Sheet h2 { font-size: clamp(24px, 3vw, 34px); }
+.Sheet h3 { font-size: 18px; letter-spacing: -.02em; }
+.Sheet p { color: #58534c; margin-top: 14px; max-width: 74ch; font-size: 16px; line-height: 1.6; }
+.Sheet .Lead { font-size: clamp(17px, 2vw, 21px); max-width: 62ch; }
+.Sheet section { margin-top: 40px; padding-top: 30px; border-top: 1px solid #cec6bb; }
+.Panorama { width: 100%; margin-top: 30px; border-radius: 22px; display: block; }
+.GuideStatus, .FxColumns { display: flex; gap: 18px; margin-top: 22px; }
+.GuideStatus { align-items: center; font-size: 14px; flex-wrap: wrap; }
+.GuideStatus button, .Sheet .Return {
+  font: inherit; padding: 10px 18px; border-radius: 30px;
+  color: #fffaf0; background: #312e2a; border: 0; cursor: pointer;
+}
+.Sheet .Return { display: inline-block; margin-top: 36px; }
+.GuideStatus button:hover, .Sheet .Return:hover { background: #92410d; }
+.KeyGrid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin: 20px 0; }
+.KeyGrid button {
+  position: relative; display: grid; justify-items: center; align-content: center;
+  gap: 7px; padding: 14px 5px 12px; min-height: 97px; background: #fffaf2;
+  color: inherit; border: 1px solid #d6cec1; box-shadow: 0 3px #d6cec1;
+  border-radius: 14px; font: 530 14px/1.2 system-ui; cursor: pointer;
+}
+.KeyGrid button:enabled:hover { border-color: #b17644; }
+.KeyGrid svg { width: 39px; height: 39px; padding: 7px; stroke: currentColor; fill: none; stroke-width: 1.65; stroke-linejoin: round; stroke-linecap: round; background: var(--key); border-radius: 11px; }
+.KeyGrid button[aria-pressed=true] { background: #ffdfa1; box-shadow: 0 1px #cf953f; transform: translateY(2px); }
+.KeyGrid button.Chosen { outline: 2px solid #42362a; }
+.KeyGrid button:disabled { opacity: .6; cursor: default; }
+.KeyGrid kbd { position: absolute; top: 7px; right: 8px; font: 12px monospace; color: #676159; }
+.FxColumns > div { flex: 1; }
+.FxColumns .KeyGrid { grid-template-columns: repeat(3, 1fr); }
+#driveKeys { grid-template-columns: repeat(4, 1fr); }
+#sceneList { margin-top: 20px; }
+#sceneList div { display: flex; align-items: baseline; padding: 13px 0; border-top: 1px solid #d8d0c3; }
+#sceneList strong { min-width: 145px; font-weight: 650; }
+#sceneList strong::before { content: ''; display: inline-block; background: var(--key); height: 12px; width: 12px; margin-right: 10px; border-radius: 50%; }
+@media (max-width: 1050px) {
+  .UsbPanel { top: calc(var(--head) + 8px); }
+  .Mast { justify-content: space-between; }
+}
+@media (max-width: 760px) {
+  .Sheet { padding: 32px 4vw 68px; }
+  .FxColumns { display: block; }
+  .KeyGrid { gap: 7px; }
+  .KeyGrid button { font-size: 12px; padding-top: 21px; }
+  .KeyGrid kbd { font-size: 10px; top: 5px; }
+  .Brand span { display: none; }
+  .Mast nav { gap: 3vw; font-size: 13px; }
+  .Mast { gap: 1vw; }
+  .UsbPanel > * { font-size: 11px; padding: 7px 9px; }
+}
+@media (max-width: 540px) {
+  .KeyGrid { grid-template-columns: repeat(2, 1fr); }
+  #driveKeys { grid-template-columns: repeat(2, 1fr); }
+  .KeyGrid button { padding: 12px 4px; }
+  .FxColumns button { padding-top: 19px; }
+  #sceneList div { display: grid; gap: 5px; }
+  .Mast nav { font-size: 12px; }
+  .Brand svg { width: 23px; }
 }

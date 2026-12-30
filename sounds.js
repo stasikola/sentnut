@@ -270,3 +270,117 @@ const natureSounds = {
       )
   }
 }
+
+// Зимний модуль. Каждый резонатор и таймер принадлежит своему каналу.
+function resonator(kit, partials) {
+  const tones = partials.map(() => kit.voice('sine'))
+  return (hz, gain, decay, delay = 0, time = Tone.now()) => {
+    const start = time + delay
+    partials.forEach(([ratio, volume, length], i) => {
+      const f = hz * ratio
+      const d = decay * length
+      tones[i]([[0, f, 0], [0.005, f, gain * volume], [d * 0.22, f, gain * volume * 0.32], [d, f, 0]], start)
+    })
+  }
+}
+
+Object.assign(natureSounds, {
+  bells(kit) {
+    const ring = resonator(kit, [[1, 1, 1], [1.48, 0.7, 0.8], [2.17, 0.45, 0.5]])
+    kit.loop(() => {
+      for (let i = 0; i < 5; i++) ring(rand(1510, 1840), rand(0.018, 0.034), 0.2, i * 0.115)
+    }, 2, 4, 0.7)
+  },
+  blizzard(kit) {
+    const snow = kit.noise('pink', 'bandpass', 1300, 0.14)
+    const howl = kit.noise('white', 'bandpass', 480, 0.17, 17)
+    kit.lfo(0.12, 0.04, 0.22, snow.level.gain)
+    kit.lfo(0.085, 320, 760, howl.filter.frequency, true)
+    kit.lfo(0.16, 0.015, 0.23, howl.level.gain)
+  },
+  steps(kit) {
+    const crunch = kit.burst('pink', 'bandpass', 2300, 0.38, { attack: 0.025, decay: 0.17, sustain: 0.12, release: 0.14 })
+    const thud = kit.burst('brown', 'lowpass', 310, 0.51, { attack: 0.01, decay: 0.1, sustain: 0, release: 0.1 })
+    kit.loop(() => { thud(0.12); crunch(0.21) }, 0.54, 0.72, 0.4)
+  },
+  fireworks(kit, flash, festive = false) {
+    const whistle = kit.voice('sine')
+    const boom = kit.burst('brown', 'lowpass', 530, festive ? 0.28 : 0.7, { attack: 0.01, decay: 0.7, sustain: 0, release: 0.45 })
+    const sparks = kit.burst('white', 'highpass', 3000, 0.055, { attack: 0.02, decay: 0.55, sustain: 0, release: 0.3 })
+    let timer
+    kit.loop(() => {
+      whistle([[0, 500, 0], [0.22, 940, 0.026], [0.65, 1830, 0]])
+      timer = setTimeout(() => { boom(0.8); sparks(0.6); Screen.firework() }, 650)
+    }, festive ? 9 : 4, festive ? 14 : 7, festive ? 3.5 : 0.1)
+    kit.stops.push(() => clearTimeout(timer))
+  },
+  chimes(kit) {
+    const gong = resonator(kit, [[1, 1, 1], [2.02, 0.43, 0.72], [2.73, 0.32, 0.4], [4.1, 0.15, 0.24]])
+    kit.loop(() => gong(261.63, 0.095, 3.4), 4, 5, 0.5)
+  },
+  gifts(kit) {
+    const paper = kit.burst('white', 'bandpass', 3550, 0.065, { attack: 0.005, decay: 0.05, sustain: 0.23, release: 0.06 })
+    let count = 0
+    kit.loop(() => { if (count++ % 15 < 7) paper(rand(0.02, 0.13)) }, 0.065, 0.22)
+  },
+  glasses(kit) {
+    const clink = resonator(kit, [[1, 1, 1], [2.38, 0.24, 0.26]])
+    kit.loop(() => { clink(1760, 0.043, 0.5); clink(2100, 0.035, 0.88, 0.14) }, 3, 5, 0.35)
+  },
+  sleigh(kit) {
+    const runners = kit.noise('pink', 'bandpass', 850, 0.11)
+    kit.lfo(0.27, 0.015, 0.25, runners.level.gain)
+    const hoof = kit.burst('brown', 'bandpass', 390, 0.62, { attack: 0.003, decay: 0.09, sustain: 0, release: 0.05 })
+    const brass = resonator(kit, [[1, 1, 1], [1.74, 0.5, 0.7]])
+    kit.loop(() => { hoof(0.08); brass(1120, 0.022, 0.25, 0.09) }, 0.31, 0.36)
+  },
+  box(kit) {
+    const tine = resonator(kit, [[1, 1, 1], [2, 0.29, 0.33], [3.97, 0.08, 0.12]])
+    const pitches = [523.25, 659.26, 783.99, 987.77, 1174.66]
+    kit.loop(() => tine(pitches[Math.floor(Math.random() * pitches.length)], 0.067, 1.65), 0.45, 0.96, 0.35)
+  },
+  sparkle(kit) {
+    const glint = resonator(kit, [[1, 1, 1], [2.01, 0.3, 0.5]])
+    kit.loop(() => {
+      const base = rand(780, 960)
+      for (let i = 0; i < 7; i++) glint(base * 1.19 ** i, 0.032, 0.65, i * 0.085)
+    }, 4, 8, 1.2)
+  }
+})
+
+// Аранжировка жёлтой флешки. Все акценты привязаны к общему транспорту.
+const festiveSounds = {
+  box(kit) {
+    const tines = Array.from({ length: 3 }, () =>
+      resonator(kit, [[1, 1, 1], [2, 0.32, 0.4], [3.97, 0.07, 0.15]]))
+    const phrase = [
+      76, 79, 84, 0, 79, 76, 0, 74,
+      72, 0, 77, 81, 84, 0, 81, 79,
+      77, 74, 0, 77, 81, 84, 86, 0,
+      83, 79, 74, 0, 71, 0, 74, 79
+    ]
+    kit.pulse = (step, time) => {
+      const note = phrase[step]
+      if (note) tines[step % 3](440 * 2 ** ((note - 69) / 12), step % 2 ? 0.064 : 0.095, 0.74, 0, time)
+    }
+  },
+  bells(kit) {
+    const jingle = resonator(kit, [[1, 1, 1], [1.5, 0.62, 0.78], [2.15, 0.3, 0.4]])
+    kit.pulse = (step, time) => {
+      if (step % 2 === 0) jingle(1568, 0.032, 0.19, 0, time)
+      if (step % 4 === 3) jingle(2093, 0.019, 0.11, 0, time)
+    }
+  },
+  sparkle(kit) {
+    const glint = resonator(kit, [[1, 1, 1], [2, 0.23, 0.5]])
+    kit.pulse = (step, time) => {
+      if (step !== 14 && step !== 30) return
+      const tones = step === 14 ? [1046, 1319, 1568, 2093] : [784, 988, 1175, 1568]
+      const spacing = Tone.Time('16n').toSeconds()
+      tones.forEach((hz, i) => glint(hz, 0.027, 0.4, i * spacing, time))
+    }
+  },
+  fireworks(kit) {
+    natureSounds.fireworks(kit, null, true)
+  }
+}
