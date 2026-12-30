@@ -134,7 +134,7 @@ class Demo(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.headers.get("Host") != "127.0.0.1:8765":
             return self.send_error(403)
-        name = self.path[1:]
+        name = self.path[1:].partition("?")[0]
         if name == "events":
             self.send_response(200)
             self.send_header("Content-Type", "text/event-stream")
