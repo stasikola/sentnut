@@ -356,3 +356,28 @@ body { --head: 58px; }
 }
 .Scenes button[aria-pressed=true] { background: var(--ink); color: var(--color); }
 .Scenes button:disabled { opacity: .45; cursor: default; }
+.MediaSetup {
+  margin: auto;
+  width: min(94vw, 490px);
+  max-height: 88vh;
+  overflow: auto;
+  padding: 20px;
+  border: none;
+  border-radius: 20px;
+  color: var(--ink);
+  background: #faf6ef;
+  font: 14px/1.45 system-ui,sans-serif;
+}
+.MediaSetup::backdrop { background: #241d1955; }
+.MediaSetup h2 { font-size: 21px; font-weight: 650; }
+.MediaSetup form { float: right; }
+.MediaSetup p { margin: 14px 0; }
+.MediaSetup section { display: flex; align-items: center; gap: 5px; border-left: 5px solid; padding-left: 8px; margin: 10px 0; }
+.MediaSetup span { flex: 1; overflow-wrap: anywhere; }
+.MediaSetup button { background: #eae2d7; color: inherit; border: 0; border-radius: 14px; cursor: pointer; padding: 8px; margin: 2px 0; }
+.MediaSetup button:hover { background: #ffcd91; }
+.MediaSetup form button, #watchMedia { background: var(--ink); color: white; }
+@media (max-width: 430px) {
+  .Scenes { flex-wrap: wrap; height: 80px; align-content: center; padding: 0 7px; }
+  .Scenes + .Viewport { height: calc(100% - var(--head) - 80px); }
+}

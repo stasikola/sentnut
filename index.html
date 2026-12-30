@@ -5,13 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Звуковой остров</title>
     <link rel="stylesheet" href="reset.css" />
-    <link rel="stylesheet" href="style.css?v=cc12b1f" />
+    <link rel="stylesheet" href="style.css?v=media1" />
     <script src="tone.js"></script>
     <script src="samples.js" defer></script>
     <script src="sounds.js?v=cc12b1f" defer></script>
     <script src="screen.js?v=cc12b1f" defer></script>
     <script src="draw.js?v=cc12b1f" defer></script>
     <script src="script.js?v=cc12b1f" defer></script>
+    <script src="web-usb.js?v=media1" defer></script>
   </head>
 
   <body>
@@ -84,8 +85,9 @@
           <div id="sceneList"></div>
         </section>
         <section><h2>Как подключить свою флешку</h2>
-          <p>В локальной версии для macOS открой «Инструмент», включи USB-режим и подсоедини SD-карту или флешку. В меню «Накопители» можно поменять назначенную сцену. Перед заменой карты извлеки её через Finder.</p>
-          <p>Локальный сервер сохраняет привязки на Mac. Чтобы увидеть изменения в другом браузере, обнови страницу. Накопитель служит ключом к сцене, его файлы остаются без изменений. В обычной версии сайта все четыре сцены доступны через виртуальный хаб и клавиши 6–9.</p>
+          <p>На сайте открой USB / SD и выбери для каждой сцены отдельный постоянный файл на своей карте или флешке. Настройки сохраняются в браузере. В режиме отслеживания после перезагрузки снова разреши доступ. Если путь изменился, назначь файл заново.</p>
+          <p>Если отслеживание недоступно, нажми «Открыть файл вручную» и выбери назначенный файл. Для остановки повтори выбор или нажми на активную сцену.</p>
+          <p>Локальная версия для macOS по-прежнему распознаёт накопители через USB-режим.</p>
         </section>
         <a class="Return" href="#map">Изучить карту кнопок ↗</a>
       </div>

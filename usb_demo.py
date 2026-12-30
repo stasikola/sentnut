@@ -12,7 +12,7 @@ import hashlib
 import re
 
 ROOT = Path(__file__).resolve().parent
-FILES = set("reset.css style.css tone.js samples.js sounds.js screen.js draw.js script.js usb-demo.js".split())
+FILES = set("reset.css style.css tone.js samples.js sounds.js screen.js draw.js script.js web-usb.js usb-demo.js".split())
 
 
 def diskutil(*args):
